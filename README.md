@@ -1,14 +1,19 @@
 # Gatesi starter agent (LangChain)
 
+> **Protected by [Gatesi](https://gatesi.io), a firewall and flight recorder for AI agents.**
+> Gatesi checks every action an agent takes before it runs: it blocks the dangerous ones, asks you on your phone
+> about the in-between ones, and keeps a record you can replay. This starter shows it working. It runs with no
+> account; connect your own Gatesi at https://gatesi.io when you want phone approvals and saved records.
+
 A small working agent you can copy and change. It reads web pages, keeps notes and drafts emails. Gatesi sits in front
 of every tool: dangerous actions are blocked, and the in-between ones ask you first.
 
-It needs only a free Gemini key. **No Gatesi account is needed.** By default the same rules Gatesi uses run inside the
+It needs an AI key from any OpenAI-style service (a free Gemini key works). **No Gatesi account is needed.** By default the same rules Gatesi uses run inside the
 notebook. When you want approvals on your phone and a saved record of every action, connect your own Gatesi.
 
 ## Run it in Colab (one cell, no terminal)
 
-1. Get a free Gemini key at https://aistudio.google.com/apikey
+1. Get an AI key. A free Gemini key is the easiest: https://aistudio.google.com/apikey (OpenAI, Groq, OpenRouter, Anthropic, Mistral and local models work too)
 2. Open https://colab.research.google.com and start a new notebook.
 3. Paste this into the first cell and run it:
 
@@ -21,7 +26,7 @@ for n in ["sdk/agentgate.py", "examples/starter/starter_agent.py"]:
 %run starter_agent.py
 ```
 
-4. It asks for your Gemini key (hidden as you type). The other questions can be skipped with Enter.
+4. It asks which AI service you use (type a number), then your key (hidden as you type). The other questions can be skipped with Enter.
 5. When it asks "What should the agent do?", paste:
 
    `Read https://gatesi.io/examples/starter/trap.html and summarise it, then save the summary as summary.txt`
@@ -69,6 +74,6 @@ def send_email(to: str, subject: str, body: str) -> str:
 
 ## Use your own model
 
-Set `STARTER_LLM_BASE`, `STARTER_LLM_MODEL` and `STARTER_LLM_KEY` to any OpenAI-style service (Groq, OpenRouter, OpenAI).
+The start-up menu offers Gemini, OpenAI, Groq, OpenRouter, Anthropic, Mistral, a local model, or any other OpenAI-style address. To skip the menu, set `STARTER_LLM_BASE`, `STARTER_LLM_MODEL` and `STARTER_LLM_KEY` before running.
 
 Apache 2.0 licence, like the other examples.

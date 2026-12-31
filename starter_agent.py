@@ -45,12 +45,40 @@ def ask(prompt, secret=False, env=None, default=""):
 
 
 # ---------- 1. settings ----------
-print("Gatesi starter agent\n")
-LLM_KEY = ask("Paste your free Gemini key (get one at https://aistudio.google.com/apikey): ", True, "STARTER_LLM_KEY")
+print("Gatesi starter agent  |  every action is checked by Gatesi (https://gatesi.io)\n")
+
+# Any OpenAI-style service works. Pick one, or set STARTER_LLM_KEY / STARTER_LLM_BASE / STARTER_LLM_MODEL yourself.
+PROVIDERS = [
+    ("Google Gemini (free key at https://aistudio.google.com/apikey)", "https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-3.5-flash-lite"),
+    ("OpenAI", "https://api.openai.com/v1/", ""),
+    ("Groq (free tier)", "https://api.groq.com/openai/v1", ""),
+    ("OpenRouter (many models, one key)", "https://openrouter.ai/api/v1", ""),
+    ("Anthropic Claude", "https://api.anthropic.com/v1/", ""),
+    ("Mistral", "https://api.mistral.ai/v1", ""),
+    ("Local model such as Ollama (this computer only, no key)", "http://localhost:11434/v1", ""),
+    ("Another service (you type its address)", "", ""),
+]
+if os.environ.get("STARTER_LLM_KEY") is None and os.environ.get("STARTER_LLM_BASE") is None:
+    print("Which AI service do you want the agent to use?")
+    for i, (name, _, _) in enumerate(PROVIDERS, 1):
+        print("  %d  %s" % (i, name))
+    pick = ask("Type a number (Enter for 1): ", False, None, "1")
+    pick = int(pick) - 1 if pick.isdigit() and 1 <= int(pick) <= len(PROVIDERS) else 0
+    pname, pbase, pmodel = PROVIDERS[pick]
+    if not pbase:
+        pbase = ask("Address of the service (it must be OpenAI-style, ending in /v1): ", False, None)
+    pmodel = pmodel or ask("Model name (see your service's model list; for example the model shown in its docs): ", False, None)
+    os.environ["STARTER_LLM_BASE"], os.environ["STARTER_LLM_MODEL"] = pbase, pmodel
+    local = pbase.startswith("http://localhost") or pbase.startswith("http://127.")
+    key = "local" if local else ask("Paste your key for %s (hidden as you type): " % pname.split(" (")[0], True, None)
+    os.environ["STARTER_LLM_KEY"] = key
+LLM_KEY = ask("Paste your AI key (hidden as you type): ", True, "STARTER_LLM_KEY")
 if not LLM_KEY:
-    sys.exit("A Gemini key is needed so the agent can think. Get a free one at https://aistudio.google.com/apikey")
+    sys.exit("An AI key is needed so the agent can think. The free Gemini key from https://aistudio.google.com/apikey works.")
 LLM_BASE = os.environ.get("STARTER_LLM_BASE", "https://generativelanguage.googleapis.com/v1beta/openai/")
 LLM_MODEL = os.environ.get("STARTER_LLM_MODEL", "gemini-3.5-flash-lite")
+if not LLM_MODEL:
+    sys.exit("A model name is needed. Run again and type the model name your service gives you.")
 MY_DOMAIN = ask("Your email domain, for example mycompany.com (emails to any other domain will be blocked; Enter to skip): ", False, "STARTER_DOMAIN")
 MY_DOMAIN = MY_DOMAIN.lower().lstrip("@").strip()
 G_URL = ask("Your Gatesi address (Enter to skip, the starter works without it): ", False, "AGENTGATE_URL")
