@@ -1,0 +1,29 @@
+name: Apply update zip
+on:
+  push:
+    paths:
+      - "updates/*.zip"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack newest zip
+        run: |
+          set -e
+          ZIP=$(ls -t updates/*.zip 2>/dev/null | head -n1 || true)
+          if [ -z "$ZIP" ]; then echo "No zip in updates/, nothing to apply."; exit 0; fi
+          rm -rf /tmp/unz && mkdir -p /tmp/unz
+          unzip -o "$ZIP" -d /tmp/unz
+          rm -rf /tmp/unz/.github /tmp/unz/updates
+          cp -a /tmp/unz/. .
+          rm -f updates/*.zip
+      - name: Commit and push
+        run: |
+          git config user.name zip-bot
+          git config user.email zip-bot@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet && echo "No changes to commit." || (git commit -m "Apply update zip" && git push)
